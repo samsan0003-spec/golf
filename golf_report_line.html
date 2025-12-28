@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ゴルフ報告フォーム（LINE送信）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-50 text-slate-900">
+  <div class="max-w-3xl mx-auto px-4 py-6 pb-28">
+    <header class="flex items-start justify-between gap-3 mb-5">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">ゴルフ報告フォーム</h1>
+        <p class="text-sm text-slate-600 mt-1">入力 → 報告文生成 → LINEで送る（＋コピーも可）</p>
+      </div>
+      <div class="hidden sm:flex items-center gap-2">
+        <span class="text-xs text-slate-500">v1</span>
+      </div>
+    </header>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+      <!-- A: Basic -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">A. 基本</h2>
+          <span class="text-xs text-slate-500">※コース問わず使えます</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">日付</span>
+            <input id="date" type="date" class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">コース名</span>
+            <input id="course" type="text" placeholder="例：◯◯カントリークラブ / ショートコース等"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">ラウンド種別</span>
+            <select id="roundType" class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200">
+              <option value="本コース">本コース</option>
+              <option value="ショートコース">ショートコース</option>
+              <option value="シミュレーション">シミュレーション</option>
+              <option value="練習">練習</option>
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">ティー（色/距離）</span>
+            <input id="tee" type="text" placeholder="例：白 / 6,200y"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">天候</span>
+            <input id="weather" type="text" placeholder="例：晴れ"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">風（強弱）</span>
+            <select id="wind" class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200">
+              <option value="">未入力</option>
+              <option>無風</option>
+              <option>弱い</option>
+              <option>普通</option>
+              <option>強い</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">ホール数</span>
+            <input id="holes" type="number" inputmode="numeric" value="18"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">パー合計（任意）</span>
+            <input id="parTotal" type="number" inputmode="numeric" placeholder="例：72"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">スコア（総打数）</span>
+            <input id="score" type="number" inputmode="numeric"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">罰打（合計）</span>
+            <input id="penalty" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">OB</span>
+            <input id="ob" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-600">池</span>
+            <input id="water" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-600">ロスト</span>
+            <input id="lost" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-600">バンカー回数</span>
+            <input id="bunker" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+        </div>
+      </section>
+
+      <!-- B: Tee / Approach -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold">B. ショット（汎用）</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">GIR（パーオン）</span>
+            <input id="gir" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">FWキープ（任意）</span>
+            <input id="fw" type="number" inputmode="numeric" placeholder="％または回数"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">大ミス（トップ/ダフリ等）</span>
+            <input id="bigMiss" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">チップイン</span>
+            <input id="chipin" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="text-sm text-slate-600">ミス傾向/気づき（自由記入）</span>
+          <input id="shotNotes" type="text" placeholder="例：5Uが途中から巻く／PWが薄いと高い"
+            class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+        </label>
+      </section>
+
+      <!-- C: Putting -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold">C. パット</h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">パット総数</span>
+            <input id="putts" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">3パット</span>
+            <input id="threePutts" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <label class="block">
+            <span class="text-sm text-slate-600">1m外し</span>
+            <input id="miss1m" type="number" inputmode="numeric" value="0"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+
+          <div class="block">
+            <span class="text-sm text-slate-600">平均パット</span>
+            <div id="puttsPerHole" class="mt-2 text-lg font-semibold text-slate-900">-</div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500">
+          ※パットが少ない場合はチップイン含む前提でこちらで解釈します。
+        </p>
+      </section>
+
+      <!-- D: One-liners -->
+      <section class="space-y-3">
+        <h2 class="text-lg font-semibold">D. ひとこと（重要）</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label class="block">
+            <span class="text-sm text-slate-600">良かった点</span>
+            <input id="goodPoint" type="text" placeholder="例：力まず振れた"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-600">課題</span>
+            <input id="badPoint" type="text" placeholder="例：距離感が合わない"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+          <label class="block">
+            <span class="text-sm text-slate-600">次回テーマ</span>
+            <input id="nextTheme" type="text" placeholder="例：3パット減らす"
+              class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200" />
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="text-sm text-slate-600">追加メモ（任意）</span>
+          <textarea id="memo" rows="3" placeholder="例：距離帯/番手、グリーンの速さ、風、気になったこと"
+            class="mt-1 w-full rounded-xl border-slate-200 focus:border-slate-400 focus:ring-slate-200"></textarea>
+        </label>
+      </section>
+
+      <!-- Output + actions -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold">生成・送信</h2>
+          <div class="flex items-center gap-2">
+            <button id="btnSave"
+              class="text-sm rounded-xl px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50">
+              保存
+            </button>
+            <button id="btnLoad"
+              class="text-sm rounded-xl px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50">
+              復元
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btnGenerate"
+            class="rounded-xl px-4 py-3 bg-slate-900 text-white font-semibold hover:bg-slate-800">
+            報告文を生成
+          </button>
+
+          <button id="btnLine"
+            class="rounded-xl px-4 py-3 bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+            LINEで送る
+          </button>
+
+          <button id="btnCopy"
+            class="rounded-xl px-4 py-3 bg-white border border-slate-300 font-semibold hover:bg-slate-50">
+            コピー
+          </button>
+        </div>
+
+        <label class="block">
+          <span class="text-sm text-slate-600">生成された報告文</span>
+          <textarea id="output" rows="10"
+            class="mt-1 w-full rounded-xl border-slate-200 font-mono text-sm focus:border-slate-400 focus:ring-slate-200"
+            placeholder="ここに生成されます"></textarea>
+        </label>
+
+        <p id="toast" class="text-sm text-emerald-700 hidden">コピーしました！</p>
+        <p class="text-xs text-slate-500">
+          ※LINE送信は端末のLINEアプリを開きます。長文だとURL制限で失敗することがあるので、その場合は「コピー→LINEに貼り付け」でOKです。
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const fields = [
+      "date","course","roundType","tee","weather","wind",
+      "holes","parTotal","score","penalty","ob","water","lost","bunker",
+      "gir","fw","bigMiss","chipin","shotNotes",
+      "putts","threePutts","miss1m",
+      "goodPoint","badPoint","nextTheme","memo"
+    ];
+
+    function num(id, fallback=0){
+      const v = parseFloat($(id).value);
+      return Number.isFinite(v) ? v : fallback;
+    }
+
+    function updateDerived(){
+      const holes = num("holes", 0);
+      const putts = num("putts", 0);
+      $("puttsPerHole").textContent = (holes > 0) ? (putts / holes).toFixed(2) : "-";
+    }
+
+    fields.forEach(id => $(id)?.addEventListener("input", updateDerived));
+
+    function fmt(v, fallback="（未入力）"){
+      const s = (v ?? "").toString().trim();
+      return s.length ? s : fallback;
+    }
+
+    function generateText(){
+      const date = fmt($("date").value, "（日付未入力）");
+      const course = fmt($("course").value, "（コース未入力）");
+      const roundType = fmt($("roundType").value, "（未入力）");
+      const tee = fmt($("tee").value, "（未入力）");
+      const weather = fmt($("weather").value, "（未入力）");
+      const wind = fmt($("wind").value, "（未入力）");
+
+      const holes = num("holes", 0);
+      const parTotal = fmt($("parTotal").value, "（不明）");
+      const score = fmt($("score").value, "（未入力）");
+
+      const penalty = num("penalty", 0);
+      const ob = num("ob", 0);
+      const water = num("water", 0);
+      const lost = num("lost", 0);
+      const bunker = num("bunker", 0);
+
+      const gir = num("gir", 0);
+      const fw = fmt($("fw").value, "（未入力）");
+      const bigMiss = num("bigMiss", 0);
+      const chipin = num("chipin", 0);
+      const shotNotes = fmt($("shotNotes").value, "（なし）");
+
+      const putts = num("putts", 0);
+      const threePutts = num("threePutts", 0);
+      const miss1m = num("miss1m", 0);
+      const puttsPerHole = $("puttsPerHole").textContent;
+
+      const goodPoint = fmt($("goodPoint").value, "（なし）");
+      const badPoint = fmt($("badPoint").value, "（なし）");
+      const nextTheme = fmt($("nextTheme").value, "（なし）");
+      const memo = fmt($("memo").value, "（なし）");
+
+      const girRate = (holes > 0) ? Math.round((gir / holes) * 100) : 0;
+
+      return (
+`【ゴルフ報告】${date}
+種別：${roundType}
+コース：${course}
+ティー：${tee}
+天候：${weather} / 風：${wind}
+ホール数：${holes} / パー合計：${parTotal}
+
+■スコア
+総打数：${score}
+罰打：${penalty}（OB:${ob} / 池:${water} / ロスト:${lost}）
+バンカー：${bunker}
+
+■ショット
+GIR（パーオン）：${gir}/${holes}（約${girRate}%）
+FWキープ（任意）：${fw}
+大ミス（トップ/ダフリ等）：${bigMiss}
+チップイン：${chipin}
+気づき：${shotNotes}
+
+■パット
+パット数：${putts}（平均${puttsPerHole}）
+3パット：${threePutts}
+1m外し：${miss1m}
+※少パットはチップイン含む前提で解釈してください
+
+■ひとこと
+良かった：${goodPoint}
+課題：${badPoint}
+次回テーマ：${nextTheme}
+
+■メモ
+${memo}`
+      );
+    }
+
+    function ensureOutput(){
+      const out = $("output").value.trim();
+      if(out.length) return out;
+      const t = generateText();
+      $("output").value = t;
+      return t;
+    }
+
+    $("btnGenerate").addEventListener("click", () => {
+      $("output").value = generateText();
+      updateDerived();
+    });
+
+    $("btnCopy").addEventListener("click", async () => {
+      const text = ensureOutput();
+      try{
+        await navigator.clipboard.writeText(text);
+        $("toast").classList.remove("hidden");
+        setTimeout(() => $("toast").classList.add("hidden"), 1600);
+      }catch(e){
+        alert("コピーに失敗しました。生成文を長押し→コピーしてください。");
+      }
+    });
+
+    // LINE share (open LINE app)
+    $("btnLine").addEventListener("click", () => {
+      const text = ensureOutput();
+
+      // LINE share URL: works well on mobile when LINE is installed
+      // If too long, LINE may fail → use copy-paste
+      const encoded = encodeURIComponent(text);
+
+      // Prefer line:// scheme on mobile
+      const url = `line://msg/text/${encoded}`;
+
+      // Try open; fallback to web share endpoint
+      // Web endpoint sometimes opens LINE or browser share UI:
+      const webUrl = `https://social-plugins.line.me/lineit/share?text=${encoded}`;
+
+      // Attempt app scheme first
+      const opened = window.open(url, "_self");
+
+      // If the scheme is blocked, user will stay; offer fallback
+      // (No reliable way to detect success, so we also show an alert hint.)
+      setTimeout(() => {
+        // If still here, open web fallback in a new tab
+        window.open(webUrl, "_blank");
+      }, 600);
+    });
+
+    $("btnSave").addEventListener("click", () => {
+      const data = {};
+      fields.forEach(id => data[id] = $(id).value);
+      localStorage.setItem("golf_report_form_v1", JSON.stringify(data));
+      alert("保存しました（この端末のブラウザに保存）。");
+    });
+
+    $("btnLoad").addEventListener("click", () => {
+      const raw = localStorage.getItem("golf_report_form_v1");
+      if(!raw){ alert("保存データがありません。"); return; }
+      const data = JSON.parse(raw);
+      fields.forEach(id => { if(data[id] !== undefined) $(id).value = data[id]; });
+      updateDerived();
+      alert("復元しました。");
+    });
+
+    // Default date = today
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    const dd = String(d.getDate()).padStart(2,"0");
+    if(!$("date").value) $("date").value = `${yyyy}-${mm}-${dd}`;
+
+    updateDerived();
+  </script>
+</body>
+</html>
